@@ -2,11 +2,16 @@ const CACHE_NAME = 'asistencia-mediterraneo-v1';
 const ARCHIVOS = [
     'index.html',
     'manifest.json',
+    'icon-72.png',
+    'icon-96.png',
+    'icon-128.png',
+    'icon-144.png',
+    'icon-152.png',
     'icon-192.png',
+    'icon-384.png',
     'icon-512.png'
 ];
 
-// Instalar: guarda los archivos en caché
 self.addEventListener('install', function(event) {
     event.waitUntil(
         caches.open(CACHE_NAME).then(function(cache) {
@@ -15,7 +20,6 @@ self.addEventListener('install', function(event) {
     );
 });
 
-// Fetch: busca en caché primero, si no, va a internet
 self.addEventListener('fetch', function(event) {
     event.respondWith(
         caches.match(event.request).then(function(respuesta) {
@@ -24,7 +28,6 @@ self.addEventListener('fetch', function(event) {
     );
 });
 
-// Activar: borra cachés viejos
 self.addEventListener('activate', function(event) {
     event.waitUntil(
         caches.keys().then(function(keys) {

@@ -64,7 +64,12 @@
   </div>
 
   <script>
-    // ====== LISTA DE NOMBRES (Los cargamos desde el script) ======
+    // ============================================================
+    //  ⚠️  IMPORTANTE: REEMPLAZA ESTA URL CON LA DE TU WEB APP
+    // ============================================================
+   var URL_GAS = 'https://script.google.com/macros/s/AKfycbyd7ipXHdwlsg4D9m_I6Vu45gC9U6oMHWRmjOnl7iXOZ8cFuf1C5EQk9afcWQ9gZrs3/exec';
+    // ============================================================
+
     var LISTA_NOMBRES = [];
     var marcando = false;
 
@@ -74,10 +79,7 @@
       estado.textContent = 'Cargando lista de nombres...';
       estado.className = 'loading';
       
-      // URL de tu Web App de Google Apps Script
-      var url = 'https://script.google.com/macros/s/TU_DEPLOY_ID/exec';
-      
-      fetch(url + '?action=getNombres')
+      fetch(URL_GAS + '?action=getNombres')
         .then(function(response) { return response.json(); })
         .then(function(data) {
           if (data.error) {
@@ -87,12 +89,13 @@
           }
           LISTA_NOMBRES = data;
           llenarSelect();
-          estado.textContent = '';
+          estado.textContent = '✅ Lista cargada correctamente';
+          estado.className = 'ok';
         })
         .catch(function(error) {
-          estado.textContent = 'Error de conexión. Modo offline con nombres locales.';
+          estado.textContent = '⚠️ Sin conexión. Usando nombres de prueba.';
           estado.className = 'offline';
-          // Cargar nombres de ejemplo si no hay conexión
+          // Nombres de ejemplo para modo offline
           LISTA_NOMBRES = [
             { nombre: 'Juan Pérez', area: 'Cocina' },
             { nombre: 'María López', area: 'Salón' },
@@ -142,13 +145,10 @@
         var dispositivo = navigator.userAgent;
 
         document.getElementById('ubicacion').textContent =
-          'Precisión GPS: ' + Math.round(pos.coords.accuracy) + ' m';
+          '📍 Precisión GPS: ' + Math.round(pos.coords.accuracy) + ' m';
 
         estado.textContent = 'Registrando...';
 
-        // URL de tu Web App de Google Apps Script
-        var url = 'https://script.google.com/macros/s/TU_DEPLOY_ID/exec';
-        
         var params = new URLSearchParams();
         params.append('action', 'registrarMarcaje');
         params.append('nombre', nombre);
@@ -158,14 +158,13 @@
         params.append('precision', precision);
         params.append('dispositivo', dispositivo);
 
-        fetch(url, {
+        fetch(URL_GAS, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: params.toString()
         })
-        .then(function(response) {
-          // Como usamos no-cors, no podemos leer la respuesta directamente
+        .then(function() {
           estado.textContent = '✅ ' + (tipo === 'entrada' ? 'Entrada' : 'Salida') + ' registrada correctamente.';
           estado.className = 'ok';
           marcando = false;
@@ -179,7 +178,7 @@
         });
 
       }, function() {
-        estado.textContent = 'No se pudo obtener tu ubicación. Activa el GPS y da permiso al navegador.';
+        estado.textContent = '❌ No se pudo obtener tu ubicación. Activa el GPS y da permiso.';
         estado.className = 'error';
         marcando = false;
         deshabilitar(false);
@@ -216,10 +215,8 @@
     actualizarEstadoConexion();
 
     // ====== INICIALIZAR ======
-    // Intentar cargar nombres cuando se abre la app
     cargarNombres();
 
-    // Eventos para los botones
     document.getElementById('btnEntrada').addEventListener('click', function() { marcar('entrada'); });
     document.getElementById('btnSalida').addEventListener('click', function() { marcar('salida'); });
   </script>
